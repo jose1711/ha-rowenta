@@ -13,13 +13,14 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.rowenta.api import SebAuthError, SebConnectionError, SebError
 from custom_components.rowenta.const import (
+    CONF_BRAND,
     CONF_COUNTRY,
     CONF_PERIMETER,
     CONF_REFRESH_TOKEN,
     DOMAIN,
 )
 
-USER_INPUT = {CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret", CONF_COUNTRY: "FR"}
+USER_INPUT = {CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret", CONF_COUNTRY: "FR", CONF_BRAND: "Rowenta"}
 
 
 @pytest.fixture
@@ -44,9 +45,10 @@ async def test_full_flow(hass: HomeAssistant, mock_cloud, mock_market, mock_logi
     assert result["data"][CONF_REFRESH_TOKEN] == "RT=="
     assert result["data"][CONF_PERIMETER] == "ROWENTA_FR"
     assert result["data"][CONF_EMAIL] == "user@example.com"
+    assert result["data"][CONF_BRAND] == "Rowenta"
     assert CONF_PASSWORD not in result["data"]
     assert result["result"].unique_id == "005USER_ROWENTA_FR"
-    mock_login.assert_awaited_once_with("user@example.com", "secret")
+    mock_login.assert_awaited_once_with("user@example.com", "secret", "Rowenta")
 
 
 @pytest.mark.parametrize(
@@ -114,6 +116,7 @@ async def test_reauth(hass, mock_cloud, mock_market, mock_login, fake_mqtt, conf
         result["flow_id"], {CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret"}
     )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "reauth_successful"
+    await hass.async_block_till_done()
     assert config_entry.data[CONF_REFRESH_TOKEN] == "NEW"
     assert config_entry.data[CONF_EMAIL] == "user@example.com"
 

@@ -3,16 +3,17 @@
     "step": {
       "user": {
         "title": "Rowenta Robots",
-        "description": "Sign in with the same account and country as in the Rowenta Robots app. Robots are stored per country. The password is only used to sign in and is not saved.",
+        "description": "Select the app brand and country you used to pair your robot, then sign in with the same account. The password is only used to sign in and is not saved.",
         "data": {
           "email": "Email",
           "password": "Password",
-          "country": "Country"
+          "country": "Country",
+          "brand": "App brand"
         }
       },
       "reauth_confirm": {
         "title": "Sign in again",
-        "description": "The Rowenta login has expired. Enter your password again.",
+        "description": "Your Groupe SEB login has expired. Enter your password again.",
         "data": {
           "email": "Email",
           "password": "Password"
@@ -20,10 +21,10 @@
       }
     },
     "error": {
-      "unsupported_country": "This country is not supported by Rowenta Robots.",
+      "unsupported_country": "This country is not supported by the selected app brand.",
       "invalid_auth": "Wrong email or password.",
-      "cannot_connect": "Could not reach the Rowenta cloud.",
-      "no_appliances": "No connected robot found for this account and country. Check the country selected in the Rowenta Robots app."
+      "cannot_connect": "Could not reach the Groupe SEB cloud.",
+      "no_appliances": "No connected robot found for this account and country. Check that the app brand and country match the app you used to pair the robot."
     },
     "abort": {
       "already_configured": "This account is already configured.",

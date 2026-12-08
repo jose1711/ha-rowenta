@@ -7,11 +7,14 @@ from typing import Final
 
 DOMAIN: Final = "rowenta"
 
-# Groupe SEB platform (public values from the com.groupeseb.aspirobot 10.0.0 app)
+# Groupe SEB platform (public values from the com.groupeseb.aspirobot and com.groupeseb.aspitefal 10.0.0 app)
 APP_VERSION: Final = "10.0.0"
 SEB_API: Final = "https://sebplatform.api.groupe-seb.com"
 IOT_API: Final = "https://iot.api.groupe-seb.com"
-SEB_API_KEY: Final = "19UfOfJmK6365857UYNzjn427R6q1XFA"
+BRAND_API_KEYS: Final = {
+    "Rowenta": "19UfOfJmK6365857UYNzjn427R6q1XFA",
+    "Tefal": "1U1AR5l6LtxrC3Qz2AaWjXNOrIM2fbq2"
+}
 RCU_BASE: Final = "https://account.groupeseb.com"
 RCU_CLIENT_ID: Final = (
     "3MVG99qusVZJwhskrTckKb5cJcZ6TRAFaBT4BFiKrzcUhle5GnfyASjYwMxTEEZruROQUz_lAj8HnLFbES7nv"
@@ -24,12 +27,13 @@ AWS_REGION: Final = "eu-west-1"
 MQTT_HOST: Final = "prod-new.iot.mqtt.groupe-seb.com"
 MQTT_PORT: Final = 443
 
-LOGIN_URL: Final = (
-    f"{RCU_BASE}/ContinuationForExpId?apikey={SEB_API_KEY}&redirect_uri={REDIRECT_URI}"
+LOGIN_URL_TEMPLATE: Final = (
+    f"{RCU_BASE}/ContinuationForExpId?apikey={{api_key}}&redirect_uri={REDIRECT_URI}"
     "&state=STATE&response_type=token+id_token+refresh_token&nonce=NONCE"
     f"&isUserName=false&version={APP_VERSION}"
 )
 
+CONF_BRAND: Final = "brand"
 CONF_REFRESH_TOKEN: Final = "refresh_token"
 CONF_PERIMETER: Final = "profile_perimeter"
 CONF_MARKET: Final = "market"

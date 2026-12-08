@@ -21,6 +21,8 @@ from homeassistant.helpers.typing import ConfigType
 
 from .api import Appliance, SebAuthError, SebCloud, SebError
 from .const import (
+    BRAND_API_KEYS,
+    CONF_BRAND,
     CONF_PERIMETER,
     CONF_REFRESH_TOKEN,
     DOMAIN,
@@ -91,7 +93,10 @@ type RowentaConfigEntry = ConfigEntry[RowentaData]
 
 async def async_setup_entry(hass: HomeAssistant, entry: RowentaConfigEntry) -> bool:
     cloud = SebCloud(
-        async_get_clientsession(hass), entry.data[CONF_REFRESH_TOKEN], entry.data[CONF_PERIMETER]
+        async_get_clientsession(hass),
+        entry.data[CONF_REFRESH_TOKEN],
+        entry.data[CONF_PERIMETER],
+        entry.data.get(CONF_BRAND, list(BRAND_API_KEYS)[0])
     )
     try:
         appliances = await cloud.async_get_appliances()

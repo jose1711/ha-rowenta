@@ -3,16 +3,17 @@
     "step": {
       "user": {
         "title": "Rowenta Robots",
-        "description": "Prihlás sa rovnakým účtom a krajinou ako v appke Rowenta Robots. Roboty sú uložené podľa krajiny. Heslo sa použije len na prihlásenie a neukladá sa.",
+        "description": "Vyber značku aplikácie a krajinu, ktoré si použil pri párovaní robota, a prihlás sa rovnakým účtom. Heslo sa použije len na prihlásenie a neukladá sa.",
         "data": {
           "email": "E-mail",
           "password": "Heslo",
-          "country": "Krajina"
+          "country": "Krajina",
+          "brand": "Značka aplikácie"
         }
       },
       "reauth_confirm": {
         "title": "Nové prihlásenie",
-        "description": "Prihlásenie do Rowenta vypršalo. Zadaj znova heslo.",
+        "description": "Platnosť prihlásenia do Groupe SEB vypršala. Zadaj znova heslo.",
         "data": {
           "email": "E-mail",
           "password": "Heslo"
@@ -20,10 +21,10 @@
       }
     },
     "error": {
-      "unsupported_country": "Táto krajina nie je v Rowenta Robots podporovaná.",
+      "unsupported_country": "Vybraná značka aplikácie túto krajinu nepodporuje.",
       "invalid_auth": "Nesprávny e-mail alebo heslo.",
-      "cannot_connect": "Nepodarilo sa spojiť s cloudom Rowenta.",
-      "no_appliances": "Pre tento účet a krajinu sa nenašiel žiadny pripojený robot. Skontroluj krajinu nastavenú v appke Rowenta Robots."
+      "cannot_connect": "Nepodarilo sa spojiť s cloudom Groupe SEB.",
+      "no_appliances": "Pre tento účet a krajinu sa nenašiel žiadny pripojený robot. Skontroluj, či značka aplikácie a krajina zodpovedajú aplikácii použitej pri párovaní robota."
     },
     "abort": {
       "already_configured": "Tento účet je už nastavený.",

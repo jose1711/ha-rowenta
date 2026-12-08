@@ -1,7 +1,7 @@
 # Rowenta Robots for Home Assistant
 
 Unofficial cloud integration for **Rowenta / Tefal X-plorer** robot vacuums that use the
-Groupe SEB cloud platform (the robots controlled by the **Rowenta Robots** app).
+Groupe SEB cloud platform (the robots controlled by the **Rowenta Robots** or **Tefal Robots** app).
 
 > [!WARNING]
 > **No warranty. Use entirely at your own risk.**
@@ -22,7 +22,7 @@ Groupe SEB cloud platform (the robots controlled by the **Rowenta Robots** app).
 | ❌ Not supported | Models on the Tuya platform (Serie 65 / 75 / 85 / 95, 1xx, 2xx, …) and RobArt models (Serie 80 / 120 / 130) |
 
 The integration was tested with **one model only**. Other robots that show up in the
-Rowenta Robots app may well work too, because they share the same cloud protocol – but there is
+Rowenta Robots or Tefal Robots app may well work too, because they share the same cloud protocol – but there is
 no guarantee. If you try it with another model, please open an issue and tell whether it works.
 
 ## Features
@@ -40,8 +40,8 @@ no guarantee. If you try it with another model, please open an issue and tell wh
 - binary sensor: robot cloud connectivity
 - the state is pushed over MQTT; no regular REST polling
 
-Requirements: **Home Assistant 2025.10 or newer**, a Rowenta account with the robot already
-paired in the official Rowenta Robots app, and an internet connection (there is no local API).
+Requirements: **Home Assistant 2025.10 or newer**, an account with the robot already paired in
+Rowenta Robots or Tefal Robots, and an internet connection (there is no local API).
 
 ## Installation
 
@@ -77,9 +77,8 @@ Updates then appear in HACS like for any other integration.
 
 1. Go to **Settings → Devices & services → Add integration** and search for
    **Rowenta Robots** (or click the button above).
-2. Enter the **e-mail and password** of your Rowenta account – the same as in the Rowenta Robots app.
-3. Choose the **country** the app is set to. Robots are stored per country in the account, so
-   it must match the country selected in the app.
+2. Enter the **e-mail and password** you use in the Rowenta Robots or Tefal Robots app.
+3. Select the **app brand** and **country** you used to pair the robot.
 4. Your robot(s) appear as devices with their entities.
 
 The password is used only to log in; only a refresh token is stored. If Rowenta revokes it
