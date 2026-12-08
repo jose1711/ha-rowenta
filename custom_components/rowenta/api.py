@@ -20,11 +20,11 @@ from .const import (
     COGNITO_LOGIN_KEY,
     COGNITO_POOL_ID,
     IOT_API,
-    LOGIN_URL,
+    LOGIN_URL_TEMPLATE,
     RCU_BASE,
     RCU_CLIENT_ID,
     SEB_API,
-    SEB_API_KEY,
+    BRAND_API_KEYS
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -180,7 +180,8 @@ async def _a4j_submit(
     return urljoin(page_url, nxt) if nxt else None
 
 
-async def async_login(email: str, password: str) -> dict[str, str]:
+async def async_login(
+    email: str, password: str, brand: str) -> dict[str, str]:
     """Log in with e-mail and password (the app's Salesforce Visualforce login).
 
     Mimics the app webview: ContinuationForExpId → authorize → /Login (A4J) →
@@ -191,7 +192,7 @@ async def async_login(email: str, password: str) -> dict[str, str]:
         cookie_jar=aiohttp.CookieJar(), headers={"User-Agent": _BROWSER_UA}, timeout=TIMEOUT
     ) as session:
         try:
-            async with session.get(LOGIN_URL) as resp:
+            async with session.get(LOGIN_URL_TEMPLATE.format(api_key=BRAND_API_KEYS[brand])) as resp:
                 text = await resp.text()
             match = _JS_LOCATION_RE.search(text)
             if not match:
@@ -236,12 +237,18 @@ async def async_login(email: str, password: str) -> dict[str, str]:
     raise SebConnectionError("login: no tokens received")
 
 
-async def async_get_market(session: aiohttp.ClientSession, country: str, lang: str = "en") -> Market:
+async def async_get_market(
+    session: aiohttp.ClientSession,
+    country: str,
+    brand: str,
+    lang: str = "en",
+) -> Market:
     """Find the market and profilePerimeter for a country."""
-    url = f"{SEB_API}/common-api/v3/configurations/{SEB_API_KEY}"
+    api_key = BRAND_API_KEYS[brand]
+    url = f"{SEB_API}/common-api/v3/configurations/{api_key}"
     params = {"version": APP_VERSION, "country": country.upper(), "lang": lang}
     try:
-        async with session.get(url, params=params, headers={"apiKey": SEB_API_KEY}, timeout=TIMEOUT) as resp:
+        async with session.get(url, params=params, headers={"apiKey": api_key}, timeout=TIMEOUT) as resp:
             if resp.status != 200:
                 raise SebConnectionError(f"configuration: HTTP {resp.status}")
             data = await resp.json(content_type=None)
@@ -263,10 +270,17 @@ async def async_get_market(session: aiohttp.ClientSession, country: str, lang: s
 class SebCloud:
     """Authentication and the REST part of the SEB cloud."""
 
-    def __init__(self, session: aiohttp.ClientSession, refresh_token: str, perimeter: str) -> None:
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        refresh_token: str,
+        perimeter: str,
+        brand: str
+    ) -> None:
         self._session = session
         self._refresh_token = refresh_token
         self.perimeter = perimeter
+        self._brand = brand
         self._access_token: str | None = None
         self._id_token: str | None = None
         self._token_time = 0.0
@@ -320,7 +334,7 @@ class SebCloud:
 
     def _dcp_headers(self, token: str) -> dict[str, str]:
         return {
-            "ApiKey": SEB_API_KEY,
+            "ApiKey": BRAND_API_KEYS[self._brand],
             "Accept": "application/json",
             "Content-Type": "application/json",
             "Gseb-App-Version": APP_VERSION,

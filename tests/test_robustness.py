@@ -41,7 +41,7 @@ async def test_refresh_errors_become_connection_error(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, kwargs
 ) -> None:
     aioclient_mock.post(TOKEN_URL, **kwargs)
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     with pytest.raises(SebConnectionError):
         await cloud.async_refresh_tokens()
 
@@ -50,7 +50,7 @@ async def test_cognito_and_profile_errors(hass: HomeAssistant, aioclient_mock: A
     aioclient_mock.post(TOKEN_URL, json={"access_token": "AT", "id_token": "IDT"})
     aioclient_mock.post(COGNITO_ENDPOINT, text="<html>bad gateway</html>", status=502)
     aioclient_mock.get(f"{SEB_API}/common-api/profiles/me", exc=TimeoutError())
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     with pytest.raises(SebConnectionError):
         await cloud.async_get_aws_credentials()
     with pytest.raises(SebConnectionError):
@@ -61,7 +61,7 @@ async def test_rotated_refresh_token_is_reported(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.post(TOKEN_URL, json={"access_token": "AT", "refresh_token": "RT2"})
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     seen: list[str] = []
     cloud.on_refresh_token = seen.append
     await cloud.async_refresh_tokens()
@@ -170,7 +170,7 @@ async def test_only_rejected_token_is_auth_error(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, status, body, exc
 ) -> None:
     aioclient_mock.post(TOKEN_URL, json=body, status=status)
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     with pytest.raises(exc):
         await cloud.async_refresh_tokens()
 
@@ -185,7 +185,7 @@ async def test_market_with_null_fields(hass: HomeAssistant, aioclient_mock: Aioh
             {"rcuMarket": "FR", "name": "GS_FR", "profilePerimeter": "ROWENTA_FR"},
         ]},
     )
-    market = await async_get_market(async_get_clientsession(hass), "fr")
+    market = await async_get_market(async_get_clientsession(hass), "fr", "Rowenta")
     assert (market.name, market.perimeter) == ("GS_FR", "ROWENTA_FR")
 
 
@@ -263,7 +263,7 @@ async def test_rejected_request_is_not_auth_error(
 ) -> None:
     aioclient_mock.post(TOKEN_URL, json={"access_token": "AT", "id_token": "IDT"})
     aioclient_mock.get(PROFILE_URL, status=403)
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     with pytest.raises(SebConnectionError):
         await cloud.async_get_profile()
     # initial token + one forced refresh before the retry
@@ -275,7 +275,7 @@ async def test_revoked_token_detected_on_rejected_request(
 ) -> None:
     aioclient_mock.post(TOKEN_URL, json={"access_token": "AT"})
     aioclient_mock.get(PROFILE_URL, status=401)
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     await cloud.async_refresh_tokens()
     aioclient_mock.clear_requests()
     aioclient_mock.post(TOKEN_URL, json={"error": "invalid_grant"}, status=400)
@@ -289,7 +289,7 @@ async def test_cognito_not_authorized_is_retried(
 ) -> None:
     aioclient_mock.post(TOKEN_URL, json={"access_token": "AT", "id_token": "IDT"})
     aioclient_mock.post(COGNITO_ENDPOINT, json={"__type": "NotAuthorizedException"}, status=400)
-    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "RT", "ROWENTA_FR", "Rowenta")
     with pytest.raises(SebConnectionError):
         await cloud.async_get_aws_credentials()
 
@@ -415,7 +415,7 @@ async def test_paused_robot_is_not_polled_as_cleaning(
 
 async def test_refresh_token_sent_in_body(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     aioclient_mock.post(TOKEN_URL, json={"access_token": "AT"})
-    cloud = SebCloud(async_get_clientsession(hass), "SECRET-RT", "ROWENTA_FR")
+    cloud = SebCloud(async_get_clientsession(hass), "SECRET-RT", "ROWENTA_FR", "Rowenta")
     await cloud.async_refresh_tokens()
     _method, url, body, _headers = aioclient_mock.mock_calls[0]
     assert "SECRET-RT" not in str(url)
